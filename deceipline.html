@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>LUX DISCIPLINE | ট্রেডিং ডিসিপ্লিন ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0c12, #030507);
+            min-height: 100vh;
+            padding: 1rem;
+            color: #f0f3fc;
+        }
+        .glass-panel {
+            background: rgba(18, 22, 35, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 215, 150, 0.25);
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,240,0.05);
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .nav-lux {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F9E0A0, #C9A03D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo p {
+            font-size: 0.7rem;
+            color: #b9c7d9;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 0.8rem;
+            background: rgba(0,0,0,0.4);
+            padding: 0.4rem 0.6rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            align-self: flex-start;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #cddfed;
+            font-weight: 600;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab-btn i {
+            font-size: 0.9rem;
+        }
+        .tab-btn.active {
+            background: linear-gradient(105deg, #e4b363, #c48b2c);
+            color: #0a0c12;
+            box-shadow: 0 4px 10px rgba(196, 139, 44, 0.3);
+        }
+        .view {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        .view.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        
+        /* 365 serial grid - mobile first */
+        .days-serial {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 8px;
+            padding: 0.8rem;
+        }
+        .day-card {
+            background: rgba(20, 24, 38, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 1rem;
+            padding: 0.5rem 0.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid rgba(255,215,150,0.2);
+        }
+        .day-card:active {
+            transform: scale(0.97);
+        }
+        .day-num {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .weekday {
+            font-size: 0.55rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+        .status-icon {
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+        .day-card.green {
+            background: linear-gradient(145deg, #0f3b2c, #0a2a1f);
+            border-left: 3px solid #2de27c;
+        }
+        .day-card.red {
+            background: linear-gradient(145deg, #3e1c1c, #2a1010);
+            border-left: 3px solid #f16b6b;
+        }
+        .day-card.amber {
+            background: linear-gradient(145deg, #3e2e1a, #2c1f0c);
+            border-left: 3px solid #f5b042;
+        }
+        .day-card.partial {
+            background: rgba(60,55,40,0.7);
+            border-left: 3px solid #b9a87c;
+        }
+        .day-card.neutral {
+            background: rgba(28,32,48,0.7);
+            border-left: 3px solid #5f6c84;
+        }
+        
+        /* Modal - mobile first */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-content {
+            max-width: 500px;
+            width: 100%;
+            background: #11151f;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid #f0c674;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2e42;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .modal-header h3 {
+            font-size: 1.2rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: #f0c674;
+            font-size: 1.6rem;
+            cursor: pointer;
+            padding: 0 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: #d9e2ef;
+            display: block;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: #1e2538;
+            border: 1px solid #3c435a;
+            border-radius: 0.8rem;
+            color: #f5f9ff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .stage-divider {
+            background: rgba(228,179,99,0.2);
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            margin: 0.8rem 0;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #e4b363;
+        }
+        .save-btn {
+            background: #e4b363;
+            border: none;
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 1.5rem;
+            font-weight: bold;
+            color: #0a0c12;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        .inline-hint {
+            font-size: 0.65rem;
+            color: #b9a87c;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        
+        /* Analytics stats cards */
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 0;
+        }
+        .stat-card {
+            flex: 1 1 calc(50% - 0.8rem);
+            min-width: 140px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            border: 1px solid rgba(228,179,99,0.3);
+        }
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b9c7d9;
+        }
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #f0c674;
+            word-break: break-word;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.65rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 0.8rem;
+            }
+            .days-serial {
+                grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+                gap: 6px;
+                padding: 0.5rem;
+            }
+            .day-card {
+                padding: 0.4rem 0.1rem;
+            }
+            .day-num {
+                font-size: 0.9rem;
+            }
+            .stat-card {
+                flex: 1 1 100%;
+            }
+            .stat-value {
+                font-size: 1.2rem;
+            }
+            .modal-content {
+                padding: 1rem;
+            }
+            .tab-btn {
+                padding: 0.4rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="nav-lux">
+        <div class="logo">
+            <h1><i class="fas fa-chart-line"></i> LΞX•DISCIPLINE</h1>
+            <p>🔒 টু-স্টেজ লকিং | বিশ্লেষণ শুধু স্ট্যাটস</p>
+        </div>
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-calendar-alt"></i> ড্যাশবোর্ড</button>
+            <button class="tab-btn" data-tab="analytics"><i class="fas fa-chart-pie"></i> অ্যানালাইসিস</button>
+        </div>
+    </div>
+
+    <div id="dashboardView" class="view active">
+        <div class="glass-panel" style="padding: 0.5rem;">
+            <div id="daysContainer" class="days-serial"></div>
+        </div>
+    </div>
+
+    <div id="analyticsView" class="view">
+        <div class="glass-panel" style="padding: 1rem;">
+            <div class="stats-grid" id="statsGrid"></div>
+        </div>
+    </div>
+    <footer>© LUX ALPHA — প্রতিটি দিনের এন্ট্রি দুই ধাপে। একবার সেভ করলে আর পরিবর্তন সম্ভব নয়।</footer>
+</div>
+
+<div id="dayModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalDateTitle">--</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <form id="dayForm">
+            <div style="border-left: 3px solid #e4b363; padding-left: 0.6rem;">
+                <div class="form-group">
+                    <label><i class="fas fa-bullseye"></i> টার্গেট (USD) <span style="color:#e4b363;">*প্রথম ধাপ</span></label>
+                    <input type="number" id="targetInput" step="1" placeholder="প্রফিট টার্গেট $">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-shield-alt"></i> লস লিমিট (USD) <span style="color:#e4b363;">*প্রথম ধাপ</span></label>
+                    <input type="number" id="maxLossInput" step="1" placeholder="সর্বোচ্চ লোকসান $">
+                </div>
+            </div>
+            <div class="stage-divider" id="stageDivider">⚡ দ্বিতীয় ধাপ (ট্রেড শেষে পূরণ করুন) ⚡</div>
+            <div class="form-group">
+                <label><i class="fas fa-chart-line"></i> ট্রেড আউটকাম</label>
+                <select id="statusSelect">
+                    <option value="no_trade">📭 ট্রেড করিনি</option>
+                    <option value="target_achieved">✅ টার্গেট পূর্ণ</option>
+                    <option value="profit_not_target">📈 প্রফিট (টার্গেটের কম)</option>
+                    <option value="loss">🔻 লস হয়েছে</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="dynamicLabel">প্রকৃত প্রফিট/লস (USD)</label>
+                <input type="number" id="amountValue" step="1" placeholder="প্রকৃত $">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-chart-simple"></i> মোট ট্রেড সংখ্যা</label>
+                <input type="number" id="totalTrades" min="0" step="1" value="0" placeholder="আজ কয়টি ট্রেড?">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-trophy"></i> উইনিং ট্রেড সংখ্যা</label>
+                <input type="number" id="winningTrades" min="0" step="1" value="0" placeholder="জিতে থাকা ট্রেড">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-frown"></i> লুজিং ট্রেড সংখ্যা</label>
+                <input type="number" id="losingTrades" min="0" step="1" value="0" placeholder="হারানো ট্রেড">
+            </div>
+            <div class="inline-hint"><i class="fas fa-lock"></i> টার্গেট/লিমিট সেভ করলে তা লক। পুরো ডাটা সেভ করলে দিনটি সম্পূর্ণ লক।</div>
+            <button type="submit" class="save-btn" id="modalSaveBtn">সংরক্ষণ করুন</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ---------- INITIAL BALANCE & YEAR ----------
+    const INITIAL_BAL = 1000;
+    const YEAR = 2025;
+    let tradingData = {};
+    
+    function getSerialDays() {
+        const days = [];
+        const start = new Date(YEAR, 0, 1);
+        for (let i = 0; i < 365; i++) {
+            const date = new Date(start);
+            date.setDate(start.getDate() + i);
+            days.push(date);
+        }
+        return days;
+    }
+    
+    function getDayKeyFromDate(date) {
+        let y = date.getFullYear();
+        let m = String(date.getMonth() + 1).padStart(2,'0');
+        let d = String(date.getDate()).padStart(2,'0');
+        return `${y}-${m}-${d}`;
+    }
+    
+    function getWeekdayShort(date) {
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        return days[date.getDay()];
+    }
+    
+    function loadData() {
+        const stored = localStorage.getItem("trade_discipline_twostage");
+        if (stored) {
+            tradingData = JSON.parse(stored);
+        } else {
+            tradingData = {};
+            const allDays = getSerialDays();
+            allDays.forEach(date => {
+                const key = getDayKeyFromDate(date);
+                tradingData[key] = {
+                    target: 0,
+                    maxLoss: 0,
+                    status: "no_trade",
+                    actualPL: 0,
+                    totalTrades: 0,
+                    winningTrades: 0,
+                    losingTrades: 0,
+                    stage1Locked: false,
+                    fullLocked: false
+                };
+            });
+        }
+        const allDays = getSerialDays();
+        allDays.forEach(date => {
+            const key = getDayKeyFromDate(date);
+            if (!tradingData[key]) {
+                tradingData[key] = { target:0, maxLoss:0, status:"no_trade", actualPL:0, totalTrades:0, winningTrades:0, losingTrades:0, stage1Locked:false, fullLocked:false };
+            } else {
+                if (tradingData[key].stage1Locked === undefined) tradingData[key].stage1Locked = (tradingData[key].target !== 0 || tradingData[key].maxLoss !== 0);
+                if (tradingData[key].fullLocked === undefined) {
+                    const hasOutcome = tradingData[key].status !== "no_trade" || tradingData[key].actualPL !== 0 || tradingData[key].totalTrades > 0;
+                    tradingData[key].fullLocked = (tradingData[key].stage1Locked && hasOutcome);
+                }
+            }
+        });
+        saveToLocal();
+    }
+    
+    function saveToLocal() {
+        localStorage.setItem("trade_discipline_twostage", JSON.stringify(tradingData));
+    }
+    
+    function updateDayData(dateKey, newData, isStage1Only = false) {
+        const existing = tradingData[dateKey];
+        if (existing.fullLocked) {
+            alert("এই দিনটি সম্পূর্ণ লক করা! আর পরিবর্তন সম্ভব নয়।");
+            return false;
+        }
+        if (isStage1Only) {
+            if (existing.stage1Locked) {
+                alert("টার্গেট ও লস লিমিট আগেই সেট করা আছে। পরিবর্তন করা যাবে না!");
+                return false;
+            }
+            tradingData[dateKey] = {
+                ...existing,
+                target: newData.target,
+                maxLoss: newData.maxLoss,
+                stage1Locked: true,
+                fullLocked: false
+            };
+            saveToLocal();
+            renderDashboard();
+            return true;
+        } else {
+            if (!existing.stage1Locked) {
+                alert("প্রথমে টার্গেট ও লস লিমিট সেট করুন!");
+                return false;
+            }
+            tradingData[dateKey] = {
+                ...existing,
+                status: newData.status,
+                actualPL: newData.actualPL,
+                totalTrades: newData.totalTrades,
+                winningTrades: newData.winningTrades,
+                losingTrades: newData.losingTrades,
+                fullLocked: true
+            };
+            saveToLocal();
+            renderDashboard();
+            if (document.querySelector('#analyticsView').classList.contains('active')) renderAnalytics();
+            return true;
+        }
+    }
+    
+    function getCardClass(dayObj) {
+        if (dayObj.fullLocked) {
+            if (dayObj.status === 'target_achieved') return 'green';
+            if (dayObj.status === 'loss') return 'red';
+            if (dayObj.status === 'profit_not_target') return 'amber';
+            return 'neutral';
+        }
+        if (dayObj.stage1Locked && !dayObj.fullLocked) return 'partial';
+        return 'neutral';
+    }
+    
+    function getIconHtml(dayObj) {
+        if (dayObj.fullLocked) {
+            if (dayObj.status === 'target_achieved') return '<i class="fas fa-check-circle" style="color:#2de27c;"></i>';
+            if (dayObj.status === 'loss') return '<i class="fas fa-times-circle" style="color:#f16b6b;"></i>';
+            if (dayObj.status === 'profit_not_target') return '<i class="fas fa-chart-line" style="color:#f5b042;"></i>';
+            return '<i class="fas fa-ban" style="color:#5f6c84;"></i>';
+        }
+        if (dayObj.stage1Locked && !dayObj.fullLocked) return '<i class="fas fa-hourglass-half" style="color:#e4b363;"></i>';
+        return '<i class="fas fa-circle" style="color:#5f6c84; font-size: 0.5rem;"></i>';
+    }
+    
+    function renderDashboard() {
+        const container = document.getElementById('daysContainer');
+        if (!container) return;
+        const allDates = getSerialDays();
+        let html = '';
+        allDates.forEach((date, idx) => {
+            const key = getDayKeyFromDate(date);
+            const data = tradingData[key];
+            const cardClass = getCardClass(data);
+            const dayNumber = idx + 1;
+            const weekday = getWeekdayShort(date);
+            const icon = getIconHtml(data);
+            html += `<div class="day-card ${cardClass}" data-date="${key}">
+                        <div class="day-num">${dayNumber}</div>
+                        <div class="weekday">${weekday}</div>
+                        <div class="status-icon">${icon}</div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.day-card').forEach(card => {
+            card.addEventListener('click', () => openModalForDate(card.getAttribute('data-date')));
+        });
+    }
+    
+    let currentModalKey = null;
+    function openModalForDate(dateKey) {
+        currentModalKey = dateKey;
+        const data = tradingData[dateKey];
+        const dateObj = new Date(dateKey);
+        const displayDate = `${dateObj.getDate()} ${dateObj.toLocaleString('default', { month:'short' })} ${dateObj.getFullYear()}`;
+        const dayNum = getSerialDays().findIndex(d => getDayKeyFromDate(d) === dateKey) + 1;
+        document.getElementById('modalDateTitle').innerHTML = `${displayDate}  (Day ${dayNum})`;
+        
+        const targetInput = document.getElementById('targetInput');
+        const maxLossInput = document.getElementById('maxLossInput');
+        const statusSelect = document.getElementById('statusSelect');
+        const amountInput = document.getElementById('amountValue');
+        const totalTradesInput = document.getElementById('totalTrades');
+        const winningInput = document.getElementById('winningTrades');
+        const losingInput = document.getElementById('losingTrades');
+        const saveBtn = document.getElementById('modalSaveBtn');
+        
+        targetInput.value = data.target;
+        maxLossInput.value = data.maxLoss;
+        statusSelect.value = data.status;
+        amountInput.value = (data.status === 'loss' && data.actualPL < 0) ? Math.abs(data.actualPL) : (data.status !== 'no_trade' ? data.actualPL : '');
+        totalTradesInput.value = data.totalTrades;
+        winningInput.value = data.winningTrades;
+        losingInput.value = data.losingTrades;
+        
+        const isStage1Locked = data.stage1Locked;
+        const isFullLocked = data.fullLocked;
+        
+        targetInput.disabled = isStage1Locked;
+        maxLossInput.disabled = isStage1Locked;
+        const stage2Enabled = (isStage1Locked && !isFullLocked);
+        statusSelect.disabled = !stage2Enabled;
+        amountInput.disabled = !stage2Enabled;
+        totalTradesInput.disabled = !stage2Enabled;
+        winningInput.disabled = !stage2Enabled;
+        losingInput.disabled = !stage2Enabled;
+        
+        if (isFullLocked) {
+            targetInput.disabled = true;
+            maxLossInput.disabled = true;
+            statusSelect.disabled = true;
+            amountInput.disabled = true;
+            totalTradesInput.disabled = true;
+            winningInput.disabled = true;
+            losingInput.disabled = true;
+            saveBtn.disabled = true;
+            saveBtn.innerText = "লক করা (সম্পূর্ণ)";
+        } else {
+            saveBtn.disabled = false;
+            if (!isStage1Locked) saveBtn.innerText = "সংরক্ষণ করুন (শুধু টার্গেট ও লিমিট)";
+            else saveBtn.innerText = "সংরক্ষণ করুন (আউটকাম ও ট্রেড ডাটা)";
+        }
+        
+        const modal = document.getElementById('dayModal');
+        modal.style.display = 'flex';
+        
+        const form = document.getElementById('dayForm');
+        const submitHandler = (e) => {
+            e.preventDefault();
+            if (isFullLocked) { alert("দিনটি সম্পূর্ণ লক!"); return; }
+            if (!isStage1Locked) {
+                const newTarget = parseFloat(targetInput.value) || 0;
+                const newMaxLoss = parseFloat(maxLossInput.value) || 0;
+                if (newTarget === 0 && newMaxLoss === 0 && confirm("টার্গেট ও লস লিমিট দুটোই শূন্য। তবুও stage1 লক করবেন?")) {
+                    updateDayData(dateKey, { target: newTarget, maxLoss: newMaxLoss }, true);
+                } else if (newTarget !== 0 || newMaxLoss !== 0) {
+                    updateDayData(dateKey, { target: newTarget, maxLoss: newMaxLoss }, true);
+                } else {
+                    alert("কমপক্ষে টার্গেট বা লস লিমিট একটি দিন");
+                }
+            } else {
+                let targetVal = parseFloat(targetInput.value) || 0;
+                let maxLossVal = parseFloat(maxLossInput.value) || 0;
+                let statusVal = statusSelect.value;
+                let actualPL = 0;
+                let amountRaw = parseFloat(amountInput.value);
+                if (statusVal === 'target_achieved') actualPL = !isNaN(amountRaw) ? amountRaw : targetVal;
+                else if (statusVal === 'profit_not_target') actualPL = !isNaN(amountRaw) ? amountRaw : 0;
+                else if (statusVal === 'loss') actualPL = !isNaN(amountRaw) ? -Math.abs(amountRaw) : 0;
+                else actualPL = 0;
+                let totalTrades = parseInt(totalTradesInput.value) || 0;
+                let winning = parseInt(winningInput.value) || 0;
+                let losing = parseInt(losingInput.value) || 0;
+                if (winning + losing > totalTrades) { alert("উইন + লুজ ট্রেড মোট ট্রেডের চেয়ে বড়"); return; }
+                if (statusVal !== 'no_trade' && totalTrades === 0) { alert("ট্রেড করলে মোট ট্রেড সংখ্যা দিতে হবে"); return; }
+                if (statusVal === 'no_trade') { totalTrades = 0; winning = 0; losing = 0; actualPL = 0; }
+                updateDayData(dateKey, {
+                    target: targetVal, maxLoss: maxLossVal,
+                    status: statusVal, actualPL: actualPL,
+                    totalTrades: totalTrades, winningTrades: winning, losingTrades: losing
+                }, false);
+            }
+            modal.style.display = 'none';
+            form.removeEventListener('submit', submitHandler);
+        };
+        form.removeEventListener('submit', submitHandler);
+        form.addEventListener('submit', submitHandler);
+        
+        const closeModal = () => { modal.style.display = 'none'; };
+        document.getElementById('closeModalBtn').onclick = closeModal;
+        window.onclick = (e) => { if (e.target === modal) closeModal(); };
+    }
+    
+    // ---------- ANALYTICS (ONLY STATS) ----------
+    function computeStats() {
+        let cumulativePL = 0;
+        let totalProfit = 0, totalLoss = 0;
+        let totalWinTrades = 0, totalLossTrades = 0, totalTradesCount = 0;
+        let daysTargetAchieved=0, daysProfitNotTarget=0, daysLoss=0, daysNoTrade=0;
+        let riskRewardSum = 0;
+        let riskRewardCount = 0;
+        
+        const allDates = getSerialDays();
+        for (let date of allDates) {
+            const key = getDayKeyFromDate(date);
+            const d = tradingData[key];
+            if (!d.stage1Locked) continue;
+            const pl = d.actualPL || 0;
+            cumulativePL += pl;
+            if (pl > 0) totalProfit += pl;
+            else if (pl < 0) totalLoss += Math.abs(pl);
+            
+            const tradesToday = d.totalTrades || 0;
+            const winsToday = d.winningTrades || 0;
+            totalTradesCount += tradesToday;
+            totalWinTrades += winsToday;
+            totalLossTrades += d.losingTrades || 0;
+            
+            if (d.status === 'target_achieved') daysTargetAchieved++;
+            else if (d.status === 'profit_not_target') daysProfitNotTarget++;
+            else if (d.status === 'loss') daysLoss++;
+            else if (d.status === 'no_trade' && d.fullLocked) daysNoTrade++;
+            
+            if (d.target > 0 && d.maxLoss > 0 && d.fullLocked && d.status !== 'no_trade') {
+                let actualRR = (d.actualPL > 0 ? d.actualPL / d.maxLoss : 0);
+                riskRewardSum += actualRR;
+                riskRewardCount++;
+            }
+        }
+        const currentBalance = INITIAL_BAL + cumulativePL;
+        const percentChange = ((currentBalance - INITIAL_BAL) / INITIAL_BAL) * 100;
+        const winRateOverall = totalTradesCount > 0 ? (totalWinTrades / totalTradesCount * 100) : 0;
+        const avgWin = totalWinTrades > 0 ? totalProfit / totalWinTrades : 0;
+        const avgLoss = totalLossTrades > 0 ? totalLoss / totalLossTrades : 0;
+        const profitFactor = totalLoss > 0 ? totalProfit / totalLoss : (totalProfit > 0 ? 999 : 0);
+        const riskRewardAvg = riskRewardCount > 0 ? riskRewardSum / riskRewardCount : 0;
+        const targetHitRate = (daysTargetAchieved+daysProfitNotTarget+daysLoss) > 0 ? (daysTargetAchieved / (daysTargetAchieved+daysProfitNotTarget+daysLoss) * 100) : 0;
+        
+        return { currentBalance, percentChange, totalProfit, totalLoss, cumulativePL, winRateOverall, avgWin, avgLoss, profitFactor,
+                 riskRewardAvg, targetHitRate, daysTargetAchieved, daysProfitNotTarget, daysLoss, daysNoTrade };
+    }
+    
+    function renderAnalytics() {
+        const s = computeStats();
+        const statsGrid = document.getElementById('statsGrid');
+        statsGrid.innerHTML = `
+            <div class="stat-card"><div class="stat-label">বর্তমান ব্যালেন্স</div><div class="stat-value">$${s.currentBalance.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">% পরিবর্তন</div><div class="stat-value">${s.percentChange.toFixed(2)}%</div></div>
+            <div class="stat-card"><div class="stat-label">মোট প্রফিট</div><div class="stat-value">$${s.totalProfit.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">মোট লস</div><div class="stat-value">$${s.totalLoss.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">নেট P&L</div><div class="stat-value">$${s.cumulativePL.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">উইন রেট (ট্রেড)</div><div class="stat-value">${s.winRateOverall.toFixed(1)}%</div></div>
+            <div class="stat-card"><div class="stat-label">প্রফিট ফ্যাক্টর</div><div class="stat-value">${s.profitFactor.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">গড় উইন / লস</div><div class="stat-value">$${s.avgWin.toFixed(0)} / $${s.avgLoss.toFixed(0)}</div></div>
+            <div class="stat-card"><div class="stat-label">রিস্ক-রিওয়ার্ড</div><div class="stat-value">${s.riskRewardAvg.toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">টার্গেট পূর্ণ হার</div><div class="stat-value">${s.targetHitRate.toFixed(1)}%</div></div>
+            <div class="stat-card"><div class="stat-label">টার্গেট পূর্ণ দিন</div><div class="stat-value">${s.daysTargetAchieved}</div></div>
+            <div class="stat-card"><div class="stat-label">প্রফিট (কম)</div><div class="stat-value">${s.daysProfitNotTarget}</div></div>
+            <div class="stat-card"><div class="stat-label">লস ডে</div><div class="stat-value">${s.daysLoss}</div></div>
+            <div class="stat-card"><div class="stat-label">ট্রেড করেনি</div><div class="stat-value">${s.daysNoTrade}</div></div>
+        `;
+    }
+    
+    function initTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        const dash = document.getElementById('dashboardView');
+        const anal = document.getElementById('analyticsView');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-tab');
+                btns.forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                if (tab === 'dashboard') { dash.classList.add('active'); anal.classList.remove('active'); }
+                else { anal.classList.add('active'); dash.classList.remove('active'); renderAnalytics(); }
+            });
+        });
+    }
+    
+    function init() {
+        loadData();
+        renderDashboard();
+        initTabs();
+    }
+    init();
+</script>
+</body>
+</html>
